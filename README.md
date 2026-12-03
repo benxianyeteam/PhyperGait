@@ -113,14 +113,7 @@ CUDA_VISIBLE_DEVICES=0 bash scripts/test.sh \
   configs/PhyperGait/PhyperGait_for_ccpg.yaml 40000
 ```
 
-## Reproducibility notes
 
-- Random seeds are initialized from the distributed rank.
-- Deterministic cuDNN behavior is enabled by the training framework.
-- Each process is assigned one visible GPU.
-- The optimizer, scheduler, sampling parameters, augmentations, architecture
-  parameters, and evaluation protocol are specified in each YAML file.
-- Checkpoints and raw datasets are not included.
 
 ## Acknowledgments
 
