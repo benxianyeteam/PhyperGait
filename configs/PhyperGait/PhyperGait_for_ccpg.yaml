@@ -1,0 +1,102 @@
+data_cfg:
+  dataset_name: CCPG
+  dataset_partition: ./datasets/CCPG/CCPG.json
+  dataset_root: REPLACE_WITH_LOCAL_DATASET_ROOT
+  test_dataset_name: CCPG
+  num_workers: 2
+  remove_no_gallery: false
+  frame_threshold: 0
+
+evaluator_cfg:
+  enable_float16: false
+  restore_ckpt_strict: true
+  restore_hint: 40000
+  save_name: phypergait_ccpg
+  sampler:
+    batch_size: 1
+    sample_type: all_ordered
+    type: InferenceSampler
+  metric: euc
+  eval_func: evaluate_CCPG
+  transform:
+    - type: Compose
+      trf_cfg:
+        - type: GaitTR_MultiInput
+          joint_format: coco
+        - type: SkeletonInput
+
+loss_cfg:
+  - loss_term_weight: 1.0
+    margin: 0.3
+    type: TripletLoss
+    log_prefix: triplet
+    is_hard_loss: true
+  - loss_term_weight: 1.0
+    scale: 16
+    type: CrossEntropyLoss
+    log_prefix: softmax
+    log_accuracy: true
+    label_smooth: false
+
+model_cfg:
+  model: PhyperGait
+  in_channels:
+    - 2
+    - 64
+    - 64
+    - 128
+    - 128
+    - 256
+  num_class: 100
+  use_part_prior: true
+  part_prior_scale: 0.3
+  use_relation_importance: true
+  num_heads: 1
+  top_k: 3
+  distance_metric: gated
+
+optimizer_cfg:
+  lr: 0.001
+  momentum: 0.9
+  solver: Adam
+  weight_decay: 0.00002
+
+scheduler_cfg:
+  three_phase: true
+  max_lr: 0.002
+  div_factor: 100
+  total_steps: 40000
+  pct_start: 0.475
+  scheduler: OneCycleLR
+
+trainer_cfg:
+  enable_float16: false
+  log_iter: 1000
+  with_test: true
+  restore_ckpt_strict: false
+  restore_hint: 0
+  save_iter: 40000
+  save_name: phypergait_ccpg
+  sync_BN: true
+  total_iter: 40000
+  sampler:
+    batch_shuffle: false
+    batch_size:
+      - 8
+      - 16
+    frames_num_fixed: 30
+    frames_num_max: 50
+    frames_num_min: 25
+    sample_type: fixed_ordered
+    frames_skip_num: 0
+    type: TripletSampler
+  transform:
+    - type: Compose
+      trf_cfg:
+        - type: InversePosesPre
+          probability: 0.1
+        - type: JointNoise
+          std: 0.1
+        - type: GaitTR_MultiInput
+          joint_format: coco
+        - type: SkeletonInput
